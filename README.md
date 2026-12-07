@@ -1,29 +1,46 @@
 # nvim-cotabby-bridge
 
-Neovim front-end for [Cotabby](../cotabby), the macOS inline-autocomplete app.
+Neovim front-end for [Cotabby](https://github.com/iaurman/cotabby), the macOS inline-autocomplete
+app.
 
 Cotabby drives the models and decides **when** a completion is applied. The plugin reports the
 buffer context, paints the ghost as virtual text, and inserts the accepted bytes. It registers **no
 keymaps**, so it composes with `nvim-cmp` / `LuaSnip` instead of competing with them.
 
-See [`../NVIM_BRIDGE.md`](../NVIM_BRIDGE.md) for the full design and wire protocol.
+See the [external-editor bridge reference](https://github.com/iaurman/cotabby/blob/main/EXTERNAL_EDITOR_BRIDGE.md)
+for the full wire protocol.
 
 ## Requirements
 
-- Cotabby built from this workspace (it exposes the bridge server).
+- macOS with Cotabby running a build that includes the external-editor bridge (the
+  [`iaurman/cotabby`](https://github.com/iaurman/cotabby) fork until it lands upstream).
 - Neovim 0.10+ (uses `vim.uv` and inline `virt_text`).
 
 ## Install
 
-With `lazy.nvim`:
+With `lazy.nvim`, add the repository:
 
 ```lua
 {
-  dir = "/Users/frostfort/aurman/Work/Workbench/40.cotabby-intergration/nvim-cotabby-bridge",
+  "iaurman/nvim-cotabby-bridge",
   name = "cotabby_bridge",
   -- The bridge starts automatically with sensible defaults.
   -- Add options here only if you need to change them:
   -- opts = { debounce_ms = 50, ghost_hl = "Comment" },
+}
+```
+
+From a local clone (useful for development):
+
+```bash
+git clone https://github.com/iaurman/nvim-cotabby-bridge ~/plugins/nvim-cotabby-bridge
+```
+
+```lua
+{
+  dir = vim.fn.expand("~/plugins/nvim-cotabby-bridge"),
+  name = "cotabby_bridge",
+  lazy = false,
 }
 ```
 
@@ -81,9 +98,11 @@ require("cotabby_bridge").setup({
 
 ## OpenCode external editor
 
-When OpenCode opens its prompt in nvim (`<leader>e` by default in OpenCode), this plugin
+When [OpenCode](https://opencode.ai) opens its prompt in nvim (`<leader>e` by default), this plugin
 automatically attaches the OpenCode conversation to the bridge request as `extraContext`, so
-completions in the external editor know what you and the agent just discussed.
+completions in the external editor know what you and the agent just discussed. The
+[`opencode-cotabby-bridge`](https://github.com/iaurman/opencode-cotabby-bridge) TUI plugin provides
+the other side of that hand-off.
 
 It only does this when:
 

@@ -59,7 +59,10 @@ require("cotabby_bridge").setup({
    prefix/suffix, filetype, and path to Cotabby over a Unix domain socket.
 2. Cotabby generates (through the same engines/settings as its normal autocomplete) and pushes a
    `suggestion`.
-3. The plugin paints it as inline virtual text after the caret.
+3. The plugin paints it:
+   - as inline virtual text after the caret when the caret is at the end of its line, or
+   - as a small floating window in the **bottom-right corner** when the caret is in the middle of
+     a line (an inline ghost there would push the real text aside).
 4. When you press your Cotabby accept key (Tab by default, or whatever you configured in Cotabby),
    Cotabby swallows the key and sends `accept`. The plugin inserts the text. Repeated Tab advances
    word by word.
@@ -67,6 +70,18 @@ require("cotabby_bridge").setup({
 
 No keymap is installed, so if no Cotabby ghost is live, Tab behaves exactly as before (including
 your `nvim-cmp` confirm mapping).
+
+## Placement
+
+The placement is automatic — there is nothing to configure:
+
+| Caret | Rendering |
+| --- | --- |
+| End of the line (only whitespace after it) | inline virtual text after the cursor |
+| Middle of the line (text after it) | one-row float in the bottom-right corner |
+
+The float is non-focusable, so typing always stays in the buffer. It shows the first line of a
+multi-line suggestion; accepting still inserts the full text.
 
 ## Commands
 
